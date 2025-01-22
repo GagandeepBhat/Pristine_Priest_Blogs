@@ -1,0 +1,86 @@
+{% include "header.html" %}
+{% from "bootstrap5/form.html" import render_form %}
+
+<!-- Page Header-->
+<header class="masthead" style="background-image: url('{{post.img_url}}')">
+  <div class="container position-relative px-4 px-lg-5">
+    <div class="row gx-4 gx-lg-5 justify-content-center">
+      <div class="col-md-10 col-lg-8 col-xl-7">
+        <div class="post-heading">
+          <h1>{{ post.title }}</h1>
+          <h2 class="subheading">{{ post.subtitle }}</h2>
+          <span class="meta"
+            >Posted by
+            <a href="#">{{ post.author.name }}</a>
+            on {{ post.date }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Post Content -->
+<article>
+  <div class="container px-4 px-lg-5">
+    <div class="row gx-4 gx-lg-5 justify-content-center">
+      <div class="col-md-10 col-lg-8 col-xl-7">
+        {{ post.body|safe }}
+        <!--TODO: Only show Edit Post button if user id is 1 (admin user) -->
+          {% if user.id==1 %}
+        <div class="d-flex justify-content-end mb-4">
+          <a
+            class="btn btn-primary float-right"
+            href="{{url_for('edit_post', post_id=post.id)}}"
+            >Edit Post</a
+          >
+        </div>
+          {% endif %}
+
+        <!-- Comments Area -->
+        <!-- TODO: Add a CKEditor for commenting below -->
+      <div id="toggle-form-button" class="btn btn-primary" role="button" style="margin-bottom: 40px">Add Comment</div>
+      <div id="toggle-comment-form" style="display: none">
+        {{ ckeditor.load() }}
+        {{ ckeditor.config(name="comment") }}
+        {{ render_form(form,novalidate=True) }}
+      </div>
+        <div class="comment">
+          <!-- TODO: Show all the comments on a post -->
+            {% for comment in comments %}
+          <ul class="commentList">
+            <li>
+              <div class="commenterImage">
+                <img src="{{ comment.comment_author.email | gravatar }}" />
+              </div>
+              <div class="commentText">
+                <p>{{ comment.text|safe }}</p>
+                <span class="date sub-text">{{ comment.comment_author.name }}</span>
+                  {% if current_user.id == comment.author_id %}
+                  <a href="{{ url_for('delete_comment',comment_id=comment.id) }}" style="color: red">x</a>
+                  {% endif %}
+              </div>
+            </li>
+          </ul>
+            {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+<script>
+    document.getElementById("toggle-form-button").addEventListener("click",function(){
+        const commentForm = document.getElementById("toggle-comment-form")
+        const commentButton = document.getElementById("toggle-form-button")
+        if(commentForm.style.display==="none"){
+            commentForm.style.display="block";
+            commentButton.textContent="Stop Commenting...."
+        }
+        else{
+            commentForm.style.display="none";
+            commentButton.textContent="Add Comment"
+        }
+    });
+</script>
+</article>
+
+{% include "footer.html" %}
