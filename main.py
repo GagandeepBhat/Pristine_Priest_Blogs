@@ -11,6 +11,7 @@ from sqlalchemy import Integer, String, Text, ForeignKey
 from functools import wraps
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_gravatar import Gravatar
+import smtplib
 # Import your forms from the forms.py
 from forms import CreatePostForm, RegisterForm, LoginForm, CommentForm
 
@@ -250,6 +251,16 @@ def about():
 
 @app.route("/contact")
 def contact():
+    if request.method == "POST":
+        name = request.form.get("name")
+        email = request.form.get("email")
+        message = request.form.get("message")
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465) as connection:
+            connection.login(user=os.environ.get('email'), password=os.environ.get('password'))
+            connection.sendmail(from_addr=os.environ.get('email'),to_addrs=os.environ.get('email'),msg=f"Subject: Pristine Priest Customer Request!!\n\nName: {name}\nEmail: {email}\nMessage: {message}".encode("utf-8"))
+        return render_template("contact.html",msg_sent=True)
+
+
     return render_template("contact.html")
 
 
